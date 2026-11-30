@@ -520,6 +520,22 @@
         180
       ],
       "sha256": "734cf5a93dd4909e9d726c031f231e49a664b07ff2cc544b8331730759c0328e"
+    },
+    "objects/muralla.webp": {
+      "bytes": 65582,
+      "size": [
+        768,
+        256
+      ],
+      "sha256": "92476ef010c6602124b6532b3b9823168028a5eb62981f30c3491d08e9afa25c"
+    },
+    "objects/atalaya.webp": {
+      "bytes": 21180,
+      "size": [
+        192,
+        188
+      ],
+      "sha256": "b47035d83574725d4d2c2211977b931e5a80050450419180abddb125e36c874a"
     }
   }
 }
