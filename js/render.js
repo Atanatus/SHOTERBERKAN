@@ -86,20 +86,67 @@ function getConduitGeometry(lane){
     center[op](p.x,p.y);edgeA[op](p.x+nx*offset,p.y+ny*offset);edgeB[op](p.x-nx*offset,p.y-ny*offset);
     if(i)length+=Math.hypot(p.x-points[i-1].x,p.y-points[i-1].y);
   }
-  geometry={center,edgeA,edgeB,track,length};routeCache.set(key,geometry);return geometry;
+  const joints = new Path2D();
+  const courses = 3;
+  const bricks = Math.max(8, Math.round(length / (track * .62)));
+  for (let row = 0; row < courses; row++) {
+    for (let i = 0; i < bricks; i++) {
+      const point = evalLaneAt((i + (row % 2) * .5) / bricks, lane);
+      const y = point.y + track * (row / courses - .5);
+      joints.moveTo(point.x, y);
+      joints.lineTo(point.x + 1, y + track / courses);
+    }
+  }
+  geometry={center,edgeA,edgeB,track,length,joints};routeCache.set(key,geometry);return geometry;
 }
-function drawRoadwayLane(laneIndex,env){
+
+function drawWatchtower(point, size) {
+  ctx.save();
+  ctx.translate(point.x, point.y);
+  ctx.scale(size, size);
+  ctx.fillStyle = '#302d34';
+  ctx.fillRect(-.43, -.72, .86, .83);
+  ctx.fillStyle = '#aa997c';
+  ctx.fillRect(-.39, -.7, .65, .76);
+  ctx.fillStyle = '#352e2b';
+  ctx.fillRect(-.25, -.48, .12, .18);
+  ctx.fillRect(.03, -.48, .12, .18);
+  ctx.fillStyle = '#6a3932';
+  ctx.beginPath();
+  ctx.moveTo(-.57,-.72); ctx.lineTo(-.32,-.88); ctx.lineTo(-.15,-1.04);
+  ctx.lineTo(.18,-1.04); ctx.lineTo(.34,-.88); ctx.lineTo(.57,-.72);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#deb578';
+  ctx.fillRect(-.55,-.74,1.1,.055);
+  ctx.restore();
+}
+
+function drawRoadwayLane(laneIndex){
   const g=getConduitGeometry(laneIndex),t=g.track;
   const color=state.centerLevel!==null?'#ffcf73':CONDUIT_COLORS[laneIndex%3];
-  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.save();ctx.lineCap='butt';ctx.lineJoin='round';
   const stroke=(path,c,w,a=1)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.globalAlpha=a;ctx.stroke(path);};
-  stroke(g.center,'#020713',t+9,.82);stroke(g.center,color,t+12,.11);stroke(g.center,color,t+6,.22);
-  stroke(g.center,'#a9702c',t+2,.95);stroke(g.center,'#101729',t-1,.98);stroke(g.center,color,t*.71,.18);
-  stroke(g.edgeA,color,Math.max(1.5,t*.105),.9);stroke(g.edgeB,color,Math.max(1.5,t*.105),.85);stroke(g.edgeB,'#fff5d6',Math.max(.65,t*.035),.82);
+  ctx.save();
+  ctx.translate(0,t*.19);
+  stroke(g.center,'#292631',t+2);
+  stroke(g.edgeA,'#736252',t*.14);
+  ctx.restore();
+  stroke(g.center,'#81776a',t);
+  stroke(g.joints,'#4b4643',1.4);
+  for (const edge of [g.edgeB,g.edgeA]) {
+    stroke(edge,'#453f3d',t*.23);
+    ctx.setLineDash([t*.30,t*.20]);
+    stroke(edge,'#c1b29b',t*.34);
+    ctx.setLineDash([]);
+    stroke(edge,'#93836c',t*.09);
+  }
+  stroke(g.edgeB,color,1,.65);
+  ctx.globalAlpha=1;
+  for (const u of [.16,.84]) {
+    const point=evalLaneAt(u,laneIndex);
+    drawWatchtower({x:point.x,y:point.y-t*.38},t*.77);
+  }
   if(!natureMotion.matches){
-    const repeats=Math.max(4,Math.round(g.length/(t*1.7))),period=g.length/repeats,dir=laneIndex%2?-1:1;
-    ctx.setLineDash([period*.36,period*.64]);ctx.lineDashOffset=-state.trackPhase*dir*g.length;
-    stroke(g.center,color,Math.max(3,t*.29),.65);stroke(g.center,'#fff7c6',Math.max(1,t*.085),.95);ctx.setLineDash([]);
     for(const p of lanePulses){
       if(p.lane!==laneIndex)continue;
       const progress=p.age/.68,alpha=Math.min(.9,p.strength)*(1-progress);
