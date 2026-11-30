@@ -347,7 +347,9 @@ def run(smoke_only=False, injected=False):
                     playable:state.shotCount===before+1,
                     noFault:document.getElementById('faultOverlay').hidden};
                 }''')
-                assert fallback['total']==59 and fallback['failed']==4 and fallback['notice'],fallback
+                assert fallback['total'] >= 66, fallback
+                assert set(fallback['paths']) == set(missing), fallback
+                assert fallback['failed'] == len(missing) and fallback['notice'], fallback
                 assert fallback['background'] and fallback['relic'] and fallback['drawFallback'],fallback
                 assert fallback['playable'] and fallback['noFault'],fallback
                 assert not broken_errors,broken_errors
