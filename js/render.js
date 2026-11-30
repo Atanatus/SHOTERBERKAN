@@ -73,79 +73,51 @@ function updateLanePulses(dt){
   if(natureMotion.matches){lanePulses.length=0;return;}
   for(let i=lanePulses.length-1;i>=0;i--){lanePulses[i].age+=dt;if(lanePulses[i].age>=.68)lanePulses.splice(i,1);}
 }
-function getConduitGeometry(lane){
-  const key=state.milestoneIndex+':'+lane;
-  let geometry=routeCache.get(key);if(geometry)return geometry;
-  const points=Array.from({length:111},(_,i)=>evalLaneAt(i/110,lane));
-  const track=Math.max(10,slotRadius*1.45),center=new Path2D(),edgeA=new Path2D(),edgeB=new Path2D();
-  let length=0;
-  for(let i=0;i<points.length;i++){
-    const p=points[i],a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)];
-    const d=Math.hypot(b.x-a.x,b.y-a.y)||1,nx=-(b.y-a.y)/d,ny=(b.x-a.x)/d;
-    const op=i?'lineTo':'moveTo',offset=track*.36;
-    center[op](p.x,p.y);edgeA[op](p.x+nx*offset,p.y+ny*offset);edgeB[op](p.x-nx*offset,p.y-ny*offset);
-    if(i)length+=Math.hypot(p.x-points[i-1].x,p.y-points[i-1].y);
-  }
-  const joints = new Path2D();
-  const courses = 3;
-  const bricks = Math.max(8, Math.round(length / (track * .62)));
-  for (let row = 0; row < courses; row++) {
-    for (let i = 0; i < bricks; i++) {
-      const point = evalLaneAt((i + (row % 2) * .5) / bricks, lane);
-      const y = point.y + track * (row / courses - .5);
-      joints.moveTo(point.x, y);
-      joints.lineTo(point.x + 1, y + track / courses);
-    }
-  }
-  geometry={center,edgeA,edgeB,track,length,joints};routeCache.set(key,geometry);return geometry;
-}
+const wallSprite = AssetHealth.image('assets/objects/muralla.webp');
+const towerSprite = AssetHealth.image('assets/objects/atalaya.webp');
 
-function drawWatchtower(point, size) {
-  ctx.save();
-  ctx.translate(point.x, point.y);
-  ctx.scale(size, size);
-  ctx.fillStyle = '#302d34';
-  ctx.fillRect(-.43, -.72, .86, .83);
-  ctx.fillStyle = '#aa997c';
-  ctx.fillRect(-.39, -.7, .65, .76);
-  ctx.fillStyle = '#352e2b';
-  ctx.fillRect(-.25, -.48, .12, .18);
-  ctx.fillRect(.03, -.48, .12, .18);
-  ctx.fillStyle = '#6a3932';
-  ctx.beginPath();
-  ctx.moveTo(-.57,-.72); ctx.lineTo(-.32,-.88); ctx.lineTo(-.15,-1.04);
-  ctx.lineTo(.18,-1.04); ctx.lineTo(.34,-.88); ctx.lineTo(.57,-.72);
-  ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#deb578';
-  ctx.fillRect(-.55,-.74,1.1,.055);
-  ctx.restore();
+function drawWallArtwork(lane, track) {
+  if (!wallSprite.naturalWidth || !towerSprite.naturalWidth) return;
+  let art = routeCache.get(lane);
+  if (!art) {
+    const start = evalLaneAt(0, lane);
+    const span = 2 * trackHalfSpan;
+    const tileWidth = track * wallSprite.naturalWidth / wallSprite.naturalHeight;
+    const repeats = Math.max(1, Math.round(span / tileWidth));
+    const towerHeight = track * 1.05;
+    const towerWidth = towerHeight * towerSprite.naturalWidth / towerSprite.naturalHeight;
+    const points = Array.from({length: Math.ceil(span) + 1}, (_, x) =>
+      evalLaneAt(Math.min(1, x / span), lane));
+    const top = Math.floor(Math.min(...points.map(p => p.y)) - towerHeight - track / 2);
+    const bottom = Math.ceil(Math.max(...points.map(p => p.y)) + track / 2 + 1);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(span);
+    canvas.height = bottom - top;
+    const brush = canvas.getContext('2d');
+    for (let x = 0; x < canvas.width; x++) {
+      const phase = x / span * repeats;
+      const fraction = phase - Math.floor(phase);
+      const sx = Math.min(wallSprite.naturalWidth - 1, Math.floor(fraction * wallSprite.naturalWidth));
+      const sw = Math.min(wallSprite.naturalWidth - sx, wallSprite.naturalWidth * repeats / span);
+      brush.drawImage(wallSprite, sx, 0, sw, wallSprite.naturalHeight,
+        x, points[x].y - top - track / 2, 1, track);
+    }
+    for (const u of [.16, .84]) {
+      const point = evalLaneAt(u, lane);
+      brush.drawImage(towerSprite, point.x - start.x - towerWidth / 2,
+        point.y - top - track * .23 - towerHeight, towerWidth, towerHeight);
+    }
+    art = {canvas, x: start.x, y: top};
+    routeCache.set(lane, art);
+  }
+  ctx.drawImage(art.canvas, art.x, art.y);
 }
 
 function drawRoadwayLane(laneIndex){
-  const g=getConduitGeometry(laneIndex),t=g.track;
-  const color=state.centerLevel!==null?'#ffcf73':CONDUIT_COLORS[laneIndex%3];
+  const t = Math.max(10, slotRadius * 1.45);
+  drawWallArtwork(laneIndex, t);
   ctx.save();ctx.lineCap='butt';ctx.lineJoin='round';
   const stroke=(path,c,w,a=1)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.globalAlpha=a;ctx.stroke(path);};
-  ctx.save();
-  ctx.translate(0,t*.19);
-  stroke(g.center,'#292631',t+2);
-  stroke(g.edgeA,'#736252',t*.14);
-  ctx.restore();
-  stroke(g.center,'#81776a',t);
-  stroke(g.joints,'#4b4643',1.4);
-  for (const edge of [g.edgeB,g.edgeA]) {
-    stroke(edge,'#453f3d',t*.23);
-    ctx.setLineDash([t*.30,t*.20]);
-    stroke(edge,'#c1b29b',t*.34);
-    ctx.setLineDash([]);
-    stroke(edge,'#93836c',t*.09);
-  }
-  stroke(g.edgeB,color,1,.65);
-  ctx.globalAlpha=1;
-  for (const u of [.16,.84]) {
-    const point=evalLaneAt(u,laneIndex);
-    drawWatchtower({x:point.x,y:point.y-t*.38},t*.77);
-  }
   if(!natureMotion.matches){
     for(const p of lanePulses){
       if(p.lane!==laneIndex)continue;
