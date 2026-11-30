@@ -15,6 +15,7 @@ import functools
 import http.server
 import mimetypes
 import os
+import re
 from pathlib import Path
 import shutil
 import threading
@@ -364,7 +365,7 @@ def run(smoke_only=False, injected=False):
                     address='https://frutidry.test/'
                 else:
                     address=origin+'/'
-                page.route('**/js/render.js',lambda route:route.fulfill(status=404,body='script missing'))
+                page.route(re.compile(r'/js/render\.js(?:\?.*)?$'),lambda route:route.fulfill(status=404,body='script missing'))
                 if injected:
                     original=(ROOT/'index.html').read_text(encoding='utf-8')
                     page.set_content(original.replace('<head>', '<head><base href="https://frutidry.test/">'+SHIM,1), wait_until='load')
