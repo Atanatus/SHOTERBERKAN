@@ -206,9 +206,14 @@ const MAKIWARA_STAGES = [
   sprite: AssetHealth.image(`assets/objects/makiwara-${stage.name}.webp`)
 }));
 
+// Cosmetic state uses the simulation clock so menu pauses also pause the halo.
+let lastMakiwaraStage = -1;
+let stageChangedAt = -Infinity;
+let lastMakiwaraTick = -1;
+
 function drawMakiwaraClock(combo, stage, nextStage) {
   const radius = Math.max(27, coreTargetRadius * 1.36);
-  const marksPerCombo = 3;
+  const marksPerCombo = 5;
   const marks = MAKIWARA_STAGES.at(-1).combo * marksPerCombo;
   const filled = Math.min(marks, combo * marksPerCombo);
 
@@ -216,7 +221,7 @@ function drawMakiwaraClock(combo, stage, nextStage) {
   ctx.beginPath();
   ctx.arc(0, 0, radius + 4, 0, Math.PI * 2);
   ctx.strokeStyle = '#060d1bef';
-  ctx.lineWidth = 15;
+  ctx.lineWidth = 19;
   ctx.stroke();
   ctx.strokeStyle = '#677b97';
   ctx.lineWidth = 1;
@@ -235,13 +240,25 @@ function drawMakiwaraClock(combo, stage, nextStage) {
     const x = Math.cos(angle);
     const y = Math.sin(angle);
     const major = (i + 1) % marksPerCombo === 0;
-    const end = radius + (major ? 9 : 6);
+    const end = radius + (major ? 12 : 8);
     ctx.beginPath();
     ctx.moveTo(x * radius, y * radius);
     ctx.lineTo(x * end, y * end);
-    ctx.lineWidth = major ? 3 : 1.8;
-    ctx.strokeStyle = i < filled ? stage.color : major ? '#c0d1e4' : '#677b97';
+    ctx.lineWidth = major ? 3.4 : 2.2;
+    ctx.strokeStyle = i < filled ? (major ? '#c6ffff' : '#32f4ed') : major ? '#ccbddf' : '#69798e';
     ctx.stroke();
+  }
+
+  const age = state.tick - stageChangedAt;
+  if (!natureMotion.matches && age >= 0 && age < 28) {
+    ctx.save();
+    ctx.globalAlpha = (1 - age / 28) * .85;
+    ctx.strokeStyle = stage.color;
+    ctx.lineWidth = 3 * (1 - age / 28) + 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius + age * .44, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
   }
 
   const label = nextStage ? `COMBO ×${combo} / ×${nextStage.combo}` : 'ELEMENTAL';
@@ -263,6 +280,10 @@ function drawMakiwaraClock(combo, stage, nextStage) {
 function drawMakiwara() {
   const combo = state.bestCombo;
   const stageIndex = MAKIWARA_STAGES.findLastIndex(stage => combo >= stage.combo);
+  if (state.tick < lastMakiwaraTick || stageIndex < lastMakiwaraStage) stageChangedAt = -Infinity;
+  else if (lastMakiwaraStage >= 0 && stageIndex > lastMakiwaraStage) stageChangedAt = state.tick;
+  lastMakiwaraStage = stageIndex;
+  lastMakiwaraTick = state.tick;
   const stage = MAKIWARA_STAGES[stageIndex];
   const coreActive = state.centerLevel !== null;
   const elemental = stageIndex === MAKIWARA_STAGES.length - 1;
