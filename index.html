@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/account.css">
 <link rel="stylesheet" href="css/competitive-viewport.css">
 <link rel="stylesheet" href="mobile-layout.css">
+<link rel="stylesheet" href="menus.css">
 <script>
 // Minimal HTML-level guard: also works if a critical defer script never loads.
 window.addEventListener('DOMContentLoaded', () => {
@@ -52,7 +53,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <span class="stat-val gold" id="coreCountVal">0</span><div id="hitoProgress" role="progressbar" aria-label="Progreso del hito" aria-valuemin="0" aria-valuemax="100"><i></i></div>
   </div>
   <nav><button class="tab-btn" id="btnMute" aria-label="Silenciar sonido" aria-pressed="false">♪</button>
-    <button class="tab-btn active" id="btnPlay" onclick="setTab('play')">SELLO</button>
+    <button class="tab-btn active" id="btnPlay" onclick="setTab('play')">JUGAR</button>
     <button class="tab-btn" id="btnVault" onclick="setTab('vault')">CÓDICE (<span id="vaultCount">0</span>/12)</button>
     <button class="tab-btn" id="btnTournament" type="button" onclick="setTab('tournament')">TORNEO</button>
     <button class="tab-btn" id="btnAccount" type="button" aria-label="Cuenta de jugador" title="Cuenta de jugador"><span class="account-nav-icon" aria-hidden="true">人</span><span class="account-nav-text">CUENTA</span></button>
@@ -116,10 +117,10 @@ window.addEventListener('DOMContentLoaded', () => {
 
   <section class="modal tournament-modal" id="tournamentModal" aria-labelledby="tournamentHeading" aria-hidden="true">
     <div class="modal-header">
-      <div class="modal-title" id="tournamentHeading">FRUTIDRY · TORNEO SEMANAL</div>
+      <div class="modal-title" id="tournamentHeading">Torneo semanal</div>
       <button class="tab-btn" type="button" onclick="setTab('play')">CERRAR</button>
     </div>
-    <div class="tournament-notice" id="tournamentStatus" role="status">EN PREPARACIÓN · SIN TORNEO ACTIVO</div>
+    <div class="tourney-layout"><div class="tourney-calendar"><div class="tournament-notice" id="tournamentStatus" role="status">EN PREPARACIÓN · SIN TORNEO ACTIVO</div>
     <p class="tournament-intro">Estamos construyendo la competición con premios en metálico. Las fechas son orientativas: <strong>todavía no hay inscripciones, clasificación oficial ni premios anunciados</strong>.</p>
     <div class="tournament-schedule" aria-label="Calendario previsto de la próxima edición">
       <div><span>APERTURA · VIERNES</span><strong id="tournamentStart">—</strong></div>
@@ -128,7 +129,7 @@ window.addEventListener('DOMContentLoaded', () => {
     </div>
     <p class="tournament-zone">Calendario de referencia: <span id="tournamentTimezone">Europe/Madrid</span>. El reparto del lunes estará sujeto a comprobaciones de seguridad y obligaciones legales.</p>
     <p class="tournament-zone">Medio de entrega previsto: <strong>PayPal</strong>. No hay pagos ni solicitudes de correo activas. Los premios requerirán resultados verificados, revisión de ganadores y autorización del proveedor.</p>
-    <div class="tournament-panel">
+    </div><div class="tournament-panel">
       <h2>CLASIFICACIÓN SEMANAL</h2>
       <p>Se contará la mejor partida <strong>verificada por el servidor</strong> de cada participante. No cuentan los récords locales ni los archivos JSON enviados por el navegador.</p>
       <table class="tournament-table">
@@ -147,11 +148,11 @@ window.addEventListener('DOMContentLoaded', () => {
       <p>Acceso a partir de <strong>nivel de cuenta 11</strong>, que será una progresión permanente independiente del nivel de las gemas. Participación gratuita, sin compras ni anuncios obligatorios. La competición con dinero se restringirá inicialmente a adultos, previa verificación legal y de identidad de los ganadores.</p>
       <p>Los importes se publicarán y financiarán antes de cada torneo. Los desempates, límites de intentos, ámbito territorial y tratamiento fiscal se fijarán en las bases oficiales.</p>
     </div>
-    <div class="tournament-footer">FRUTIDRY · DISEÑO EN DESARROLLO · NO SE ESTÁN ACEPTANDO PARTICIPACIONES</div>
+    <div class="tournament-footer">FRUTIDRY · DISEÑO EN DESARROLLO · NO SE ESTÁN ACEPTANDO PARTICIPACIONES</div></div>
   </section>
   <section class="modal account-modal" id="accountModal" aria-labelledby="accountHeading" aria-hidden="true">
     <div class="modal-header">
-      <div class="modal-title" id="accountHeading">FRUTIDRY · CUENTA DE JUGADOR</div>
+      <div class="modal-title" id="accountHeading">Cuenta de jugador</div>
       <button class="tab-btn" type="button" id="accountClose">CERRAR</button>
     </div>
     <p class="account-status" id="accountStatus" role="status" aria-live="polite">Registro en preparación.</p>
@@ -161,7 +162,7 @@ window.addEventListener('DOMContentLoaded', () => {
       <p>Los récords locales no otorgan XP, posiciones en torneos ni derecho a premios.</p>
     </section>
     <section class="account-panel" id="accountAuthPanel" hidden>
-      <h2>ACCESO SEGURO</h2>
+      <h2>Iniciar sesión</h2>
       <form class="account-form" id="accountForm">
         <label>Correo electrónico
           <input type="email" id="accountEmail" name="email" autocomplete="username" required maxlength="254" placeholder="correo@ejemplo.com">
@@ -187,7 +188,7 @@ window.addEventListener('DOMContentLoaded', () => {
       <p id="accountVerificationHint" aria-live="polite">Comprueba tu bandeja de entrada y la carpeta de spam.</p>
     </section>
     <section class="account-profile" id="accountProfile" hidden>
-      <h2>MI PROGRESIÓN PERMANENTE</h2>
+      <h2>Mi progresión</h2>
       <p>Sesión: <strong id="accountPlayerEmail">—</strong></p>
       <div class="account-profile-grid">
         <div><span>NIVEL DE CUENTA</span><strong id="accountLevel">—</strong></div>
@@ -201,15 +202,25 @@ window.addEventListener('DOMContentLoaded', () => {
       <button class="tab-btn" id="accountStartRun" type="button" hidden>PARTIDA OFICIAL</button>
       <button class="tab-btn" id="accountRefresh" type="button" hidden>ACTUALIZAR PERFIL</button>
       <button class="tab-btn" id="accountLogout" type="button" hidden>CERRAR SESIÓN</button>
-      <p>FrutiDry V41 · Autenticación opcional · Sesión limitada a esta pestaña.</p>
+      
     </div>
   </section>
   <div class="modal" id="vaultModal">
     <div class="modal-header">
-      <div class="modal-title">CÓDICE BERKAN · GEOMETRÍA VIVA</div>
+      <div class="modal-title">Códice Berkan</div>
       <button class="tab-btn" onclick="setTab('play')">CERRAR</button>
-    </div>
-    <section class="astral-audio-panel" aria-label="Opciones de audio">
+<div class="codex-nav" role="group" aria-label="Secciones del códice"><button type="button" aria-controls="codex-relics" aria-pressed="true">Reliquias</button><button type="button" aria-controls="codex-guide" aria-pressed="false">Guía</button><button type="button" aria-controls="codex-settings" aria-pressed="false">Ajustes</button><button type="button" aria-controls="codex-tools" aria-pressed="false">Laboratorio</button></div>    </div>
+<section class="codex-section" id="codex-relics" aria-label="Reliquias">    <div class="grid" id="relicGrid"></div>
+    <aside class="ad-placement" id="adCodexSlot" data-ad-slot="codex" aria-label="Publicidad" hidden></aside><p id="legacyRecord" style="font-size:11px;color:var(--muted);margin-top:12px"></p>
+</section><section class="codex-section" id="codex-guide" aria-label="Guía" hidden><div class="guide-grid">
+<article><h3>Apuntar y disparar</h3><p>Arrastra para apuntar y suelta para disparar. Con teclado, gira con A/D o las flechas y mantén espacio para apuntar. La barra inferior marca los cuatro segundos disponibles antes del disparo automático.</p></article>
+<article><h3>Reserva y munición</h3><p>Toca la reserva o pulsa C para alternar la ficha. La siguiente se genera al resolver el impacto y sus cadenas. Con pocas vidas aumenta la posibilidad de recibir vitalidad.</p></article>
+<article><h3>Frutas y fusiones</h3><p>Fusiona frutas iguales o encájalas en huecos. Las frutas automáticas reservan el último hueco del circuito.</p></article>
+<article><h3>Núcleo Berkan</h3><p>Al crear una ficha de nivel 10, el makiwara vuelve al centro. Cuela un disparo por un hueco del circuito para detonar el núcleo.</p></article>
+<article><h3>Superbola y calavera</h3><p>La estrella sube una figura de nivel. Golpear la calavera termina la partida.</p></article>
+<article><h3>Ráfaga y calma</h3><p>La ráfaga acelera el circuito durante 6 segundos y añade un 40 % a las fusiones del disparo. La calma reduce la velocidad durante 5 segundos.</p></article>
+<article><h3>Sonido y récords</h3><p>Ajusta el volumen en Ajustes. M conmuta la música y ♪ silencia todo el juego. El récord anterior a V20 se conserva en el navegador.</p></article>
+</div></section><section class="codex-section" id="codex-settings" aria-label="Ajustes" hidden>    <section class="astral-audio-panel" aria-label="Opciones de audio">
       <div class="astral-audio-head"><span>♫ ASTRAL SYMPHONY</span><button class="tab-btn" id="btnMusicMode" type="button" aria-pressed="true">MÚSICA: SÍ</button></div>
       <label class="astral-volume-label" for="musicVolume">VOLUMEN MUSICAL <output id="musicVolumeValue">60%</output></label>
       <input id="musicVolume" type="range" min="0" max="100" step="5" value="60" aria-label="Volumen de la música">
@@ -223,7 +234,7 @@ window.addEventListener('DOMContentLoaded', () => {
       </select>
       <p>El modo ECO reduce píxeles dibujados, sin alterar físicas ni dificultad. Pulsa <b>F3</b> para mostrar FPS y tiempos de renderizado en escritorio.</p>
     </section>
-    <section class="continuity-panel" aria-label="Copias de seguridad y diagnóstico">
+</section><section class="codex-section" id="codex-tools" aria-label="Laboratorio" hidden>    <section class="continuity-panel" aria-label="Copias de seguridad y diagnóstico">
       <div class="continuity-header"><strong>◈ CONTINUIDAD DEL SANTUARIO</strong><span>V24</span></div>
       <p>Exporta tus récords, reliquias y preferencias a un JSON portátil. Importar <b>fusiona</b> el progreso: no reduce récords ni elimina reliquias.</p>
       <div class="continuity-actions">
@@ -241,21 +252,7 @@ window.addEventListener('DOMContentLoaded', () => {
       <output id="replayStatus" class="data-status" role="status" aria-live="polite">Reproducción: inactiva.</output>
       <output id="dataStatus" class="data-status" role="status" aria-live="polite">Tus datos permanecen en este dispositivo hasta que los exportes.</output>
     </section>
-    <div class="grid" id="relicGrid"></div>
-    <aside class="ad-placement" id="adCodexSlot" data-ad-slot="codex" aria-label="Publicidad" hidden></aside><p id="legacyRecord" style="font-size:11px;color:var(--muted);margin-top:12px"></p>
-    <div style="margin-top: 18px; padding: 14px; background: rgba(255,255,255,0.05); border-radius: 14px; border: 1px solid var(--border);">
-      <div style="font-size: 10px; font-weight: 800; color: var(--gold); margin-bottom: 6px; letter-spacing: 0.8px;">GUÍA FRUTIDRY · BERKAN, FRUTAS & RIESGO</div>
-      <div style="font-size: 10.5px; color: var(--muted); line-height: 1.5;">
-        • <b>Núcleo BERKAN:</b> Centro táctico del circuito; al alcanzar nivel 10 se materializa para detonarlo colando un disparo.<br>
-        • <b>Frutas objetivo y proyectil (🍒 · 🍋 · 🍓 · 🍊):</b> Aparecen tanto en el circuito como en tu disparo; fusiona frutas iguales o encájalas en huecos.<br>
-        • <b>Superbola (★) junto a Calavera (☠):</b> Acierta a la superbola para ascender de nivel; tocar la calavera termina la partida.<br>
-        • <b>Ráfaga:</b> Acelera el circuito durante 6 s y concede +40% a todas las fusiones del disparo lanzado mientras está activa. Calma reduce la velocidad durante 5 s.
-        <br>• <b>Munición:</b> La reserva se genera tras resolver el impacto y las cadenas; con pocas vidas aumenta la oportunidad de recibir vitalidad. Las frutas automáticas reservan el último hueco.
-        <br>• <b>Banda sonora:</b> Música original sintetizada que evoluciona con los hitos, combos y aparición del núcleo. Puedes ajustar su volumen en este Códice o pulsar M para activarla/desactivarla.
-        <br>• <b>Récord V20:</b> Nueva tabla local por cambios de puntuación. El récord anterior se conserva en el navegador.
-        <br>• <b>Apuntar a los lados:</b> Arrastra con el dedo/ratón o usa <b>A / D</b> o <b>← / →</b> para girar la flecha y suelta o pulsa <b>Espacio</b> para disparar. Cambia la pieza con <b>C</b> o la caja de reserva. La línea predice el primer impacto si disparas ahora.
-      </div>
-    </div>
+</section>
   </div>
 </main>
 
@@ -278,5 +275,6 @@ window.addEventListener('DOMContentLoaded', () => {
 <script defer src="js/account-session.js"></script>
 <script defer src="js/account-ui.js"></script>
 <script defer src="mobile-layout.js"></script>
+<script defer src="menus.js"></script>
 </body>
 </html>

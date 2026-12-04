@@ -1,0 +1,47 @@
+main .modal {
+  --panel-width: 920px;
+  background: linear-gradient(150deg,#0b1930,#0e1328 58%,#21172e);
+  align-items:stretch;
+  scrollbar-color:#44617a #0b1425;
+}
+main .account-modal { --panel-width: 600px; }
+main .modal-header {
+  position:sticky; top:0; z-index:2; width:100%; max-width:var(--panel-width);
+  margin:0 auto 16px; padding:12px 0; gap:12px; flex:none;
+  background:#0c182c; border-bottom:1px solid #48526b;
+}
+main .modal-title {color:#ffe1a0;font-size:clamp(18px,2.4vw,25px);letter-spacing:.02em;line-height:1.15;}
+main .modal button:focus-visible {outline:2px solid #70eeff;outline-offset:-3px}
+main .modal .modal-header button {min-width:72px;min-height:44px;}
+#vaultModal .modal-header {display:grid;grid-template-columns:1fr auto;}
+.codex-nav {grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;}
+#vaultModal .codex-nav button {min-width:0;padding:6px 2px;color:#c0d0e4;background:#11243b;border:1px solid #304762;border-radius:6px;font:700 13px var(--font);}
+#vaultModal .codex-nav button[aria-pressed=true] {background:#164150;border-color:#70ddd9;color:#fff;}
+.codex-section,.tourney-layout {width:100%;max-width:var(--panel-width);margin-inline:auto;flex:none;}
+.codex-section[hidden] {display:none!important}
+#codex-settings,#codex-tools {max-width:680px;}
+.guide-grid,.tourney-layout {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.guide-grid article,.tourney-calendar {padding:16px;border:1px solid #364b67;border-radius:10px;background:#102139;}
+.guide-grid h3 {font-size:15px;color:#ffdc91;margin-bottom:6px;}
+.guide-grid p,.modal .performance-panel p,.modal .astral-audio-panel p {font-size:13px;line-height:1.55;color:#d0dfec;}
+.tourney-layout {align-items:start;}
+.tourney-layout .tournament-schedule {grid-template-columns:1fr;}
+.tourney-layout .tournament-schedule>div {display:flex;justify-content:space-between;align-items:center;padding:9px;gap:8px;}
+.tourney-layout .tournament-schedule strong {font-size:14px;}
+.tourney-layout .tournament-rules,.tourney-layout .tournament-footer {grid-column:1/-1;}
+.tourney-layout .tournament-panel,.tourney-layout .tournament-rules,.tourney-layout .tournament-footer {margin:0;}
+main .account-modal :is(.account-panel,.account-status,.account-profile) {max-width:var(--panel-width);flex:none;}
+.account-actions.account-panel:not(:has(button:not([hidden]))) {display:none;}
+.account-modal .account-form input {color-scheme:dark;}
+.account-modal .account-profile-grid {margin-block:12px;}
+@media (min-width:701px) and (min-height:541px) {
+ main .modal {padding:0 max(20px,4vw) 24px;}
+ main .modal-header {padding-top:18px;}
+}
+@media (max-width:700px),(max-width:1000px) and (max-height:540px) {
+ main .modal .modal-header {position:static;margin:0 auto;padding:2px 0 6px;gap:4px;}
+ .guide-grid,.tourney-layout {grid-template-columns:minmax(0,1fr);gap:8px;}
+ .guide-grid article,.tourney-calendar {padding:12px;}
+ #vaultModal .codex-nav button {font-size:12px;}
+}
+@media(max-width:620px){#relicGrid {grid-template-columns:repeat(2,minmax(0,1fr));}}
