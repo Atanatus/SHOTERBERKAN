@@ -63,7 +63,7 @@ test('the same classic script works in a browser sandbox without require, docume
 test('HTML loads preview coordinate transform before game.js, and banner is explicitly a test', () => {
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   const vp=html.indexOf('src="js/competitive-viewport.js"');
-  const game=html.indexOf('src="js/game.js"');
+  const game=html.search(/src="js\/game\.js(?:\?[^"]*)?"/);
   assert(vp>0 && game>vp);
   assert.match(html,/id="competitivePreviewNotice"[^>]*hidden/);
   assert.match(html,/PRUEBA VISUAL 390/);

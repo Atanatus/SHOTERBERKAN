@@ -1,3 +1,5 @@
+/* A finished run stays available when the player returns from a menu. */
+#gameover.open:has(~ .modal.open) { display:none; }
 main .modal {
   --panel-width: 920px;
   background: linear-gradient(150deg,#0b1930,#0e1328 58%,#21172e);

@@ -155,27 +155,40 @@ def run(smoke_only=False, injected=False):
                     assert all(v for k,v in tournament.items() if k!='overflow'),(w,h,tournament)
                     assert not tournament['overflow'],(w,h,tournament)
                     if w < 1000:
-                        for tab, panel_id in [('vault','vaultModal'), ('tournament','tournamentModal')]:
+                        # Keep a finished run behind each menu and exercise real pointer hit-testing.
+                        page.evaluate("document.getElementById('gameover').classList.add('open')")
+                        views = [('vault','Reliquias'), ('vault','Guía'), ('vault','Ajustes'),
+                                 ('vault','Laboratorio'), ('tournament',None)]
+                        for tab, section in views:
                             page.evaluate('tab => setTab(tab)', tab)
-                            panel = page.locator('#' + panel_id)
+                            panel = page.locator('#' + ('vaultModal' if section else 'tournamentModal'))
+                            assert page.locator('#gameover').is_hidden(), (w,h,tab)
+                            if section:
+                                button = panel.get_by_role('button', name=section, exact=True)
+                                button.click()
+                                assert button.get_attribute('aria-pressed') == 'true'
+                            page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
                             pager = panel.locator('.mobile-pager')
-                            pager.wait_for(state='visible')
-                            next_page = pager.get_by_role('button', name='Siguiente')
-                            turns = 0
-                            while next_page.is_enabled():
-                                next_page.click()
-                                turns += 1
-                                assert turns < 100, (w,h,tab)
-                            assert turns > 0
+                            if pager.is_visible():
+                                next_page = pager.get_by_role('button', name='Siguiente')
+                                turns = 0
+                                while next_page.is_enabled():
+                                    next_page.click()
+                                    turns += 1
+                                    assert turns < 100, (w,h,tab,section)
+                                assert turns > 0, (w,h,tab,section)
                             assert panel.evaluate("""panel => {
                                 const frame = panel.querySelector('.mobile-window').getBoundingClientRect();
                                 const content = panel.querySelector('.mobile-content').getBoundingClientRect();
                                 const root = document.documentElement;
                                 return content.bottom <= frame.bottom + 2 && panel.scrollTop === 0 &&
                                     root.scrollHeight <= innerHeight + 1 && root.scrollWidth <= innerWidth + 1;
-                            }"""), (w,h,tab)
-                            pager.get_by_role('button', name='Anterior').click()
+                            }"""), (w,h,tab,section)
+                            if pager.is_visible():
+                                pager.get_by_role('button', name='Anterior').click()
                         page.evaluate("setTab('play')")
+                        assert page.locator('#gameover').is_visible()
+                        page.evaluate("document.getElementById('gameover').classList.remove('open')")
                     print(f'OK: viewport {w}×{h} · disparo / Códice / 12 reliquias / reloj fijo',flush=True)
                     if (w,h)==(390,844):
                         # A real exception in draw() must not permanently kill

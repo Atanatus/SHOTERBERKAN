@@ -123,7 +123,7 @@ test('core runs without DOM, Canvas, audio, or global game state',()=>{
  assert.doesNotThrow(()=>Sim.advanceProjectile(p,0,w));
  assert.equal(typeof document,'undefined');
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert(html.indexOf('src="js/simulation-core.js"')<html.indexOf('src="js/game.js"'));
+ assert(html.indexOf('src="js/simulation-core.js"')<html.search(/src="js\/game\.js(?:\?[^"]*)?"/));
 });
 
 test('production gameplay calls only the shared implementation for ammo and sweeps',()=>{

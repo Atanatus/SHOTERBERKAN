@@ -110,6 +110,6 @@ test('game HTML loads the shared core before the legacy data and game scripts', 
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const core=html.indexOf('src="js/simulation-core.js"');
   const data=html.indexOf('src="js/data.js"');
-  const game=html.indexOf('src="js/game.js"');
+  const game=html.search(/src="js\/game\.js(?:\?[^"]*)?"/);
   assert(core>0&&core<data&&data<game);
 });
