@@ -798,8 +798,9 @@ function draw() {
   drawTetsuPanel(cx-footerW/2,footerY-17,footerW,34);
   if (!state.replayActive && !state.projectile && !state.chain && !state.pendingAmmo && !state.gameOver) {
     const elapsed = aimStartedAt === null ? 0 : state.simFrame - aimStartedAt;
-    const steps = Math.max(0, Math.min(AIM_LIMIT_STEPS, AIM_LIMIT_STEPS - elapsed));
-    const fraction = steps / AIM_LIMIT_STEPS;
+    const limit = aimStartedAt === null ? roundAimSteps : shotAimSteps;
+    const steps = Math.max(0, limit - elapsed);
+    const fraction = steps / limit;
     const innerWidth = footerW - 44;
     const left = cx - innerWidth / 2;
     ctx.fillStyle = '#071421';

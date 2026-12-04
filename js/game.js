@@ -1,5 +1,14 @@
 const AIM_LIMIT_STEPS = 240;
+const MIN_AIM_STEPS = 120;
+let roundAimSteps = AIM_LIMIT_STEPS;
+let shotAimSteps = AIM_LIMIT_STEPS;
 let aimStartedAt = null;
+
+function registerAimLevel(level) {
+  // Nine level increases from the first gem to the level-ten core, at 60 Hz.
+  const steps = Math.round(AIM_LIMIT_STEPS - (level - 1) * (AIM_LIMIT_STEPS - MIN_AIM_STEPS) / 9);
+  roundAimSteps = Math.max(MIN_AIM_STEPS, Math.min(roundAimSteps, steps));
+}
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 // Preview-only: user-controlled URL flags NEVER authorize ranked runs or XP.
@@ -406,6 +415,7 @@ function checkMilestoneProgress() {
 
 function resetGame(testSeed = null, officialRun = null) {
   const changedViewport = Boolean(state.officialRun) !== Boolean(officialRun);
+  roundAimSteps = AIM_LIMIT_STEPS;
   state.officialRun = officialRun;
   if (changedViewport) resize();
   // This URL-driven QA preview is ALWAYS a non-rewarding laboratory run.
@@ -575,6 +585,7 @@ function clearInput() {
 }
 function startAiming() {
   state.isAiming = true;
+  shotAimSteps = roundAimSteps;
   aimStartedAt = state.simFrame;
 }
 function finishAiming() {
@@ -971,7 +982,7 @@ function drawPrediction(x,y,color,piece){
 function update() {
   if(paused || document.hidden || state.gameOver) return;
   // Dispatch at the same simulation boundary as a manually released shot.
-  if (!state.replayActive && aimStartedAt !== null && state.simFrame - aimStartedAt >= AIM_LIMIT_STEPS) {
+  if (!state.replayActive && aimStartedAt !== null && state.simFrame - aimStartedAt >= shotAimSteps) {
     finishAiming();
   }
   if(typeof ReplayLab!=='undefined' && ReplayLab.beforeStep()===false)return;

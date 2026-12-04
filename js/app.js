@@ -124,7 +124,9 @@ function updateHUD() {
   document.getElementById('milestoneLabel').textContent = `Hito ${state.milestoneIndex + 1} · Berkan 10`;
   document.getElementById('coreCountVal').textContent = state.coresDetonated.toLocaleString();
   const start=MILESTONE_THRESHOLDS[state.milestoneIndex],end=MILESTONE_THRESHOLDS[state.milestoneIndex+1];const progress=end?Math.min(100,Math.max(0,(state.score-start)/(end-start)*100)):100;const bar=document.getElementById('hitoProgress');bar.firstElementChild.style.width=progress+'%';bar.setAttribute('aria-valuenow',Math.round(progress));
-  document.getElementById('currentLevelText').textContent = `Hito ${state.milestoneIndex + 1} · Nv. ${getHighestBoardLevel()}`;
+  const boardLevel = getHighestBoardLevel();
+  registerAimLevel(boardLevel);
+  document.getElementById('currentLevelText').textContent = `Hito ${state.milestoneIndex + 1} · Nv. ${boardLevel}`;
   syncRecordInputs();
   updateComboHud();
 
