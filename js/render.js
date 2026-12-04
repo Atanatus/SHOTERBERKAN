@@ -593,15 +593,7 @@ function drawPiece(x, y, radius, piece, rotation = 0, scale = 1, overrideColor =
 function drawDirectionalReticle(x,y,color,piece,active){
   drawPrediction(x,y,color,piece);
   ctx.save();ctx.translate(x,y);ctx.strokeStyle=color;ctx.lineWidth=2;
-  const r=slotRadius*1.45+8;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
-  if (!state.replayActive && aimStartedAt !== null) {
-    const remaining = Math.max(0, 1 - (state.simFrame - aimStartedAt) / AIM_LIMIT_STEPS);
-    ctx.strokeStyle = remaining <= .25 ? '#ff657a' : '#ffdc92';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(0, 0, r + 5, -Math.PI / 2, -Math.PI / 2 + remaining * Math.PI * 2);
-    ctx.stroke();
-  }
+  const r=slotRadius*1.45+8;
   ctx.rotate(state.aimAngle);ctx.fillStyle='#ffcf73';ctx.beginPath();ctx.moveTo(0,-r-12);ctx.lineTo(-5,-r-2);ctx.lineTo(5,-r-2);ctx.closePath();ctx.fill();ctx.restore();
 }
 
@@ -762,7 +754,7 @@ function draw() {
   drawPiece(previewCenterX, r.y + r.h*.65, Math.min(slotRadius*.78,r.h*.23), state.upcomingPiece, 0, 1);
   ctx.restore();
 
-  let statusText = state.shotCount===0 ? 'ARRASTRA Y SUELTA · A/D + ESPACIO' : 'APUNTA · FUSIONA · RESUENA';
+  let statusText = state.replayActive ? 'REPRODUCCIÓN' : 'RESOLVIENDO TIRO';
   let statusColor = '#ffffff';
   if (state.tempoTimer > 0 && state.tempoMult > 1) {
     statusText = `RÁFAGA · FUSIONES +40% · ${(state.tempoTimer/60).toFixed(1)} s`;
@@ -783,6 +775,21 @@ function draw() {
 
   const footerY=getFooterY();const footerW=Math.min(width-14,520);
   drawTetsuPanel(cx-footerW/2,footerY-17,footerW,34);
+  if (!state.replayActive && !state.projectile && !state.chain && !state.pendingAmmo && !state.gameOver) {
+    const elapsed = aimStartedAt === null ? 0 : state.simFrame - aimStartedAt;
+    const steps = Math.max(0, Math.min(AIM_LIMIT_STEPS, AIM_LIMIT_STEPS - elapsed));
+    const fraction = steps / AIM_LIMIT_STEPS;
+    const innerWidth = footerW - 44;
+    const left = cx - innerWidth / 2;
+    ctx.fillStyle = '#071421';
+    ctx.fillRect(left, footerY - 7, innerWidth, 14);
+    ctx.fillStyle = fraction <= .25 ? '#94304b' : '#126078';
+    ctx.fillRect(left, footerY - 7, innerWidth * fraction, 14);
+    ctx.fillStyle = fraction <= .25 ? '#ff7992' : '#62efff';
+    ctx.fillRect(left, footerY + 5, innerWidth * fraction, 2);
+    statusText = 'APUNTADO · ' + (Math.ceil(Math.round(steps * FRAME_TIMING.stepMs) / 100) / 10).toFixed(1).replace('.', ',') + ' s';
+    statusColor = '#ffffff';
+  }
   ctx.fillStyle = statusColor;
   ctx.font = `800 10px ${THEME.font}`;
   ctx.textAlign = 'center';
