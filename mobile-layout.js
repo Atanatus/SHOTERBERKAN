@@ -57,9 +57,14 @@
       if (index >= 0) show(index);
     }
     content.onfocusin = e => reveal(e.target);
+    let layoutFrame = 0;
     const observer = new ResizeObserver(() => {
-      layout();
-      if (content.contains(document.activeElement)) reveal(document.activeElement);
+      if (layoutFrame) return;
+      layoutFrame = requestAnimationFrame(() => {
+        layoutFrame = 0;
+        layout();
+        if (content.contains(document.activeElement)) reveal(document.activeElement);
+      });
     });
     observer.observe(panel);
     observer.observe(content);
@@ -67,6 +72,7 @@
     layout();
     return () => {
       observer.disconnect();
+      cancelAnimationFrame(layoutFrame);
       panel.classList.remove('mobile-pages');
       windowEl.replaceWith(...content.children);
       nav.remove();
