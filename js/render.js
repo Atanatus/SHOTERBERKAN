@@ -293,7 +293,13 @@ function drawMakiwara() {
 
 function drawBerkanCenter() {
   ctx.save();
-  ctx.translate(cx, cy);
+  if (state.centerLevel === null) {
+    // Reserve room for the combo label and the instructions below the board.
+    const inset = Math.max(27, coreTargetRadius * 1.36) + 18;
+    ctx.translate(Math.max(66, inset), height - inset - 36);
+  } else {
+    ctx.translate(cx, cy);
+  }
   drawMakiwara();
   ctx.restore();
 }
