@@ -154,6 +154,28 @@ def run(smoke_only=False, injected=False):
                     }''')
                     assert all(v for k,v in tournament.items() if k!='overflow'),(w,h,tournament)
                     assert not tournament['overflow'],(w,h,tournament)
+                    if w < 1000:
+                        for tab, panel_id in [('vault','vaultModal'), ('tournament','tournamentModal')]:
+                            page.evaluate('tab => setTab(tab)', tab)
+                            panel = page.locator('#' + panel_id)
+                            pager = panel.locator('.mobile-pager')
+                            pager.wait_for(state='visible')
+                            next_page = pager.get_by_role('button', name='Siguiente')
+                            turns = 0
+                            while next_page.is_enabled():
+                                next_page.click()
+                                turns += 1
+                                assert turns < 100, (w,h,tab)
+                            assert turns > 0
+                            assert panel.evaluate("""panel => {
+                                const frame = panel.querySelector('.mobile-window').getBoundingClientRect();
+                                const content = panel.querySelector('.mobile-content').getBoundingClientRect();
+                                const root = document.documentElement;
+                                return content.bottom <= frame.bottom + 2 && panel.scrollTop === 0 &&
+                                    root.scrollHeight <= innerHeight + 1 && root.scrollWidth <= innerWidth + 1;
+                            }"""), (w,h,tab)
+                            pager.get_by_role('button', name='Anterior').click()
+                        page.evaluate("setTab('play')")
                     print(f'OK: viewport {w}×{h} · disparo / Códice / 12 reliquias / reloj fijo',flush=True)
                     if (w,h)==(390,844):
                         # A real exception in draw() must not permanently kill
