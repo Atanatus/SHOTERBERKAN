@@ -47,3 +47,30 @@ main .account-modal :is(.account-panel,.account-status,.account-profile) {max-wi
  #vaultModal .codex-nav button {font-size:12px;}
 }
 @media(max-width:620px){#relicGrid {grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* Keep the labels inside the illustrated frames at narrow widths. */
+main .modal .account-actions .tab-btn,
+main .modal .continuity-actions .tab-btn {
+  white-space: normal;
+  line-height: 1.2;
+  text-wrap: balance;
+  padding-inline: clamp(14px, 2vw, 24px);
+}
+main .modal .continuity-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 8px;
+}
+main .modal .continuity-actions .tab-btn { grid-column: auto; }
+#vaultModal .codex-nav button {
+  min-height: 40px;
+  line-height: 1.15;
+}
+#vaultModal .codex-nav button[aria-pressed=true] {
+  box-shadow: inset 0 -3px #70ddd9;
+}
+main .modal .tab-btn:focus-visible,
+#vaultModal .codex-nav button:focus-visible {
+  outline: 2px solid #fff3bf;
+  outline-offset: -2px;
+}
