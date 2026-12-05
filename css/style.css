@@ -103,7 +103,6 @@
     cursor: pointer;
     transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease;
   }
-  button.tab-btn:hover { background: rgba(255,255,255,0.18); }
   button.tab-btn:active { transform: scale(0.94); }
   button.tab-btn.active {
     background: linear-gradient(135deg, var(--sakura), #ff6b35);
@@ -357,10 +356,10 @@ button.tab-btn{min-height:44px;padding:10px 15px;min-width:86px}
 #btnPlay{--button-art:var(--btn-ruby)}#btnVault,#btnVault:not(.active){--button-art:var(--btn-amethyst)}
 #btnMute{--button-art:var(--btn-sapphire);min-width:50px;padding:8px 12px;font-size:15px}
 #btnMute[aria-pressed=true]{--button-art:var(--btn-obsidian);opacity:1;filter:saturate(.45) brightness(.82)}
-header button.tab-btn:not(.active):not(#btnMute){filter:brightness(.75) saturate(.85)}
+header button.tab-btn:not(.active):not(#btnMute){filter:none}
 header button.tab-btn.active{filter:drop-shadow(0 0 5px #ffb93670)}
 button.tab-btn:hover,.btn-primary:hover,header button.tab-btn:not(.active):not(#btnMute):hover{filter:brightness(1.14)}
-button.tab-btn:active,.btn-primary:active{transform:scale(.96);filter:brightness(.88)}
+button.tab-btn:active,.btn-primary:active{transform:none;filter:brightness(.88)}
 button.tab-btn:focus-visible,.btn-primary:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #gameover .btn-primary,#gameover .btn-primary:hover{--button-art:var(--btn-emerald);min-width:240px;min-height:104px;padding:24px 34px;font-size:15px}
 #vaultModal .modal-header button{--button-art:var(--btn-amber);min-width:106px}
@@ -474,13 +473,11 @@ header .stat-box:nth-child(2){grid-column:1/-1;grid-row:2;display:grid;grid-temp
 html.asset-bg-failed-portrait main{background-image:radial-gradient(ellipse at 50% 35%,#1a4869,#091a36 55%,#060b18 95%)}
 @media(min-aspect-ratio:1/1){html.asset-bg-failed-landscape main{background-image:radial-gradient(ellipse at 50% 45%,#274568,#0a1937 55%,#050a1c 95%)}}
 /* The gradient remains visible underneath button art if WebP is absent. */
-button.tab-btn,.btn-primary,#btnVault:not(.active),button.tab-btn.active,#gameover .btn-primary:hover{
- background:var(--button-art) center/100% 100% no-repeat,linear-gradient(150deg,#203c5d,#121329 70%,#412e63)}
 #levelBadge,#livesBadge{border:1px solid #d8af69;border-image:var(--tetsu-frame) 95 220 / 15px 35px stretch}
 @media(max-width:620px){#assetNotice{font-size:10px}#assetNotice button{font-size:10px}}
 
 /* V37 · Torneos: panel informativo. No representa apuestas, premios activados ni ranking real. */
-#btnTournament:not(.active){border-color:#e4c177;background:linear-gradient(160deg,#2a2049,#111c39);color:#fff1cf}
+#btnTournament{--button-art:var(--btn-amber)}
 .tournament-modal{gap:0;padding:clamp(12px,3vw,22px);background:linear-gradient(160deg,#071327f9,#1a1333f9)}
 .tournament-notice{width:fit-content;max-width:100%;padding:8px 12px;border-radius:6px;
   background:#38202c;border:1px solid #dfab6c;color:#ffe0a5;font-size:11px;font-weight:900;letter-spacing:.4px}
